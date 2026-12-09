@@ -1,3 +1,83 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mr Taco's Jackpot</title><style>body{background:#16111c;color:#ffe5a1;font:16px system-ui;text-align:center;margin:20px}main{max-width:450px;margin:auto;background:linear-gradient(145deg,#54243d,#211522);border:4px solid #c6a052;border-radius:24px;padding:20px}h1{font-size:25px}button,input,select{font:inherit;padding:12px;border-radius:9px;border:1px solid #c6a052;margin:5px;background:#ffdc87;color:#332015}button:disabled{opacity:.5}.reels{display:flex;gap:8px;background:#160f19;padding:10px;border:2px solid #c6a052;border-radius:10px}.reel{flex:1;height:144px;overflow:hidden;background:#fff7e5;border-radius:6px;position:relative}.strip div{height:48px;display:grid;place-items:center;font-size:34px}.reel:after{content:'';position:absolute;inset:48px 0;border-block:1px solid #c6a052;pointer-events:none}#result{background:#160f19;padding:15px;margin:15px 0;min-height:85px;border-radius:10px}#history{text-align:left;font-size:12px;max-height:180px;overflow:auto}small{letter-spacing:1px}#spin{width:95%;font-weight:bold}input{max-width:80%}</style><main><small>THE QUEEN'S GAME</small><h1>★ MR TACO'S JACKPOT ★</h1><small>THE MAGICAL FLYING WAR TURTLE</small><p><select id="mode"><option value="owner">🐢 Mr Taco</option><option value="guest">Guest player</option></select><input id="name" placeholder="Guest character name" hidden></p><div class="reels" id="reels"></div><div id="result" aria-live="polite">The house is Mr Taco.</div><p id="charges"></p><button id="spin">PULL THE LEVER</button><p><small>PROPERTY OF MR TACO. NOT TACO.</small></p><div id="history"></div></main><script>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mr Taco's Jackpot</title><style>body{background:#16111c;color:#ffe5a1;font:16px system-ui;text-align:center;margin:20px}main{max-width:450px;margin:auto;background:linear-gradient(145deg,#54243d,#211522);border:4px solid #c6a052;border-radius:24px;padding:20px}h1{font-size:25px}button,input,select{font:inherit;padding:12px;border-radius:9px;border:1px solid #c6a052;margin:5px;background:#ffdc87;color:#332015}button:disabled{opacity:.5}.reels{display:flex;gap:8px;background:#160f19;padding:10px;border:2px solid #c6a052;border-radius:10px}.reel{flex:1;height:144px;overflow:hidden;background:#fff7e5;border-radius:6px;position:relative}.strip div{height:48px;display:grid;place-items:center;font-size:34px}.reel:after{content:'';position:absolute;inset:48px 0;border-block:1px solid #c6a052;pointer-events:none}#result{background:#160f19;padding:15px;margin:15px 0;min-height:85px;border-radius:10px}#history{text-align:left;font-size:12px;max-height:180px;overflow:auto}small{letter-spacing:1px}#spin{width:95%;font-weight:bold}input{max-width:80%}</style><main><small>THE QUEEN'S GAME</small><h1>★ MR TACO'S JACKPOT ★</h1><small>THE MAGICAL FLYING WAR TURTLE</small><p><select id="mode"><option value="owner">🐢 Mr Taco</option><option value="guest">Guest player</option></select><input id="name" placeholder="Guest character name" hidden></p><div class="reels" id="reels"></div><div id="result" aria-live="polite">The house is Mr Taco.</div><p id="charges"></p><button id="spin">PULL THE LEVER</button><p><small>PROPERTY OF MR TACO. NOT TACO.</small></p><div id="history"></div>
+<section id="decks" style="margin-top:25px;border-top:2px solid #c6a052;padding-top:22px">
+<h2>🃏 Mr Taco's Card Parlor</h2><p>Choose a deck. Fate belongs to the house.</p>
+<div class="controls"><button id="officialBtn" class="chosen">Official D&D Deck</button><button id="tacoBtn">Mr Taco's Deck</button></div>
+<p id="deckNote" style="font-size:13px"></p>
+<div id="card" class="card-back" role="status" aria-live="polite"><div id="cardIcon">✦</div><strong id="cardTitle">DRAW A CARD</strong><p id="cardEffect">Your fate awaits.</p></div>
+<p id="drawCount"></p><button id="drawBtn">DRAW A CARD</button><button id="shuffleBtn">RESHUFFLE DECK</button>
+<p style="font-size:12px">The classic deck uses short summaries of 2014 D&D effects, not full rulebook text. Resolve effects with your DM. This is a digital simulation, not an official D&D product.</p>
+<div id="deckHistory" style="text-align:left;font-size:12px;max-height:180px;overflow:auto"></div>
+</section>
+<style>
+#decks h2{color:#ffdc87}#decks .controls{display:flex;gap:5px}#decks .controls button{flex:1;font-size:13px}#decks .chosen{background:#9c73cf;color:white}#decks .card-back{margin:15px auto;width:min(75%,240px);min-height:285px;box-sizing:border-box;background:repeating-linear-gradient(135deg,#2c1c4d,#2c1c4d 10px,#42235b 10px,#42235b 20px);border:6px double #d7b56d;border-radius:18px;padding:24px 12px;display:flex;flex-direction:column;justify-content:center;align-items:center;box-shadow:0 7px 20px #0008;transform-style:preserve-3d}#decks #cardIcon{font-size:55px}#decks #cardTitle{font-size:19px;margin-top:16px}#decks #cardEffect{font-size:13px;line-height:1.5}#decks .revealed{background:linear-gradient(145deg,#f3e1ad,#c7a6d9);color:#24132c}#decks .flip{animation:flipcard .7s ease-in-out}@keyframes flipcard{0%{transform:rotateY(0)}45%{transform:rotateY(90deg)}55%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+</style>
+<script>
+(()=>{
+const D=document.getElementById('decks'),el=id=>document.getElementById(id);
+const official=[
+['Balance','⚖️','Your alignment changes to its opposite on the lawful/chaotic or good/evil axis, as appropriate.'],
+['Comet','☄️','Defeat the next hostile monster you encounter alone to gain a level.'],
+['Donjon','🔒','You vanish and are imprisoned in an extradimensional sphere.'],
+['Euryale','🐍','A medusa-like curse imposes a penalty on saving throws.'],
+['The Fates','🧵','Undo or avoid one event as though it never happened.'],
+['Flames','🔥','A powerful fiend becomes your enemy.'],
+['Fool','🃏','Lose experience, and draw again; the extra draw does not count against your declared draws.'],
+['Gem','💎','A fortune in precious gems appears.'],
+['Idiot','🧠','Your Intelligence is permanently reduced unless restored by powerful magic.'],
+['Jester','🎭','Gain experience or choose to draw two additional cards.'],
+['Key','🗝️','A rare or rarer magic weapon appears in your possession.'],
+['Knight','♞','A loyal 4th-level fighter appears to serve you.'],
+['Moon','🌙','Gain a limited number of uses of the Wish spell.'],
+['Rogue','🗡️','An NPC you know secretly becomes hostile to you.'],
+['Ruin','🏚️','Lose nonmagical wealth and property.'],
+['Skull','💀','An avatar of death appears to fight you alone.'],
+['Star','⭐','Increase one ability score by 2, potentially above its normal limit.'],
+['Sun','☀️','Gain experience and a wondrous magic item.'],
+['Talons','🦅','Magic items you wear or carry disintegrate.'],
+['Throne','👑','Gain proficiency and ownership of a small keep after clearing it.'],
+['Vizier','🔮','Receive a truthful answer to a question or dilemma.'],
+['The Void','🕳️','Your soul is trapped in an object in a guarded location.']
+];
+const custom=[
+['The Flying Shell','🐢','Double your movement speed for 10 minutes.'],
+['The Jackpot','🎰','Take one free spin on the slot machine, ignoring guest charge cost.'],
+['The Goose','🪿','Gons or a goose-shaped magical helper appears for 10 minutes, causing harmless mischief.'],
+['The Full Name','🎩','For 24 hours, anyone who calls Mr Taco simply Taco hears a thunderous correction.'],
+['Casino Heist','💰','Gain a pouch of 2d20 illusory gold pieces lasting until dawn.'],
+['Shell Shield','🛡️','Gain 15 temporary hit points.'],
+['Turbo Turtle','⚡','Gain an extra Dash action immediately.'],
+['Lucky Seven','7️⃣','You gain inspiration, subject to DM approval.'],
+['Double Trouble','🎲','Draw another custom card; its effect is doubled if numerical.'],
+['The Escape','💨','Teleport up to 30 feet to a space you can see.'],
+['The Crown','👑','Your voice sounds royal for 1 hour.'],
+['The Pie','🥧','A delicious pie appears. It restores 1d8 HP when eaten.'],
+['The Shell Game','🐚','Swap places with a willing creature within 30 feet.'],
+['The Great Theft','🪙','A small unattended nonmagical object within 10 feet appears in your hand, if the DM permits.'],
+['The Turtle King','🌟','Gain advantage on your next Charisma check.'],
+['The Slip','🍌','You fall prone unless you succeed on a DC 12 Dexterity saving throw.'],
+['The Wrong Name','😠','Mr Taco knows you have disrespected his name. Expect a dramatic response.'],
+['The Gold Shell','✨','Gain resistance to one damage type of your choice for 1 minute.'],
+['The Fast Lane','🏁','Your initiative increases by 5 for the next encounter.'],
+['The Vanishing Coin','🪄','A gold coin vanishes from your hand and reappears behind your ear.'],
+['The Queen’s Glance','👁️','For 1 minute, you feel watched. The DM may offer an ominous clue.'],
+['The House Wins','🏆','You and Mr Taco each gain 2d8 temporary hit points.']
+];
+let which='official',busy=false,remaining={official:[],custom:[]};
+const rand=n=>{const a=new Uint32Array(1),limit=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(a)}while(a[0]>=limit);return a[0]%n};
+const own=()=>el('mode').value==='owner';
+const guestName=()=>el('name').value.trim().toLowerCase();
+const storageKey=()=> 'mrtaco-deck:'+new Date().toLocaleDateString()+':'+which+':'+guestName();
+let fallback={};function used(){try{return Number(localStorage.getItem(storageKey())||0)}catch{return fallback[storageKey()]||0}}
+function setUsed(v){try{localStorage.setItem(storageKey(),v)}catch{fallback[storageKey()]=v}}
+function updateDeck(){el('officialBtn').classList.toggle('chosen',which==='official');el('tacoBtn').classList.toggle('chosen',which==='custom');el('deckNote').textContent=which==='official'?'22 classic cards · High stakes, including curses and imprisonment':'22 original cards · Turtle-powered chaos and rewards';el('drawCount').textContent=own()?'Mr Taco: ∞ unlimited draws':guestName()?'Guest '+guestName()+': '+Math.max(0,3-used())+' / 3 daily draws in this deck':'Enter a guest name above to draw';el('drawBtn').disabled=busy||(!own()&&(!guestName()||used()>=3));el('shuffleBtn').disabled=busy}
+function choose(w){which=w;el('card').classList.remove('revealed');el('cardIcon').textContent='✦';el('cardTitle').textContent='DRAW A CARD';el('cardEffect').textContent='Your fate awaits.';updateDeck()}
+el('officialBtn').onclick=()=>choose('official');el('tacoBtn').onclick=()=>choose('custom');
+function shuffle(){let a=Array.from({length:(which==='official'?official:custom).length},(_,i)=>i);for(let i=a.length-1;i>0;i--){let j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}remaining[which]=a}
+el('shuffleBtn').onclick=()=>{shuffle();el('deckNote').textContent='Deck reshuffled. '+(which==='official'?'22 classic cards.':'22 custom cards.')};
+el('drawBtn').onclick=async()=>{if(busy||(!own()&&(!guestName()||used()>=3)))return;busy=true;if(!own())setUsed(used()+1);updateDeck();if(!remaining[which].length)shuffle();const card=(which==='official'?official:custom)[remaining[which].pop()];el('card').classList.remove('revealed');el('card').classList.add('flip');el('cardTitle').textContent='REVEALING…';el('cardIcon').textContent='✦';el('cardEffect').textContent='';await new Promise(r=>setTimeout(r,380));el('card').classList.add('revealed');el('cardIcon').textContent=card[1];el('cardTitle').textContent=card[0];el('cardEffect').textContent=card[2];await new Promise(r=>setTimeout(r,360));el('card').classList.remove('flip');let p=document.createElement('p');p.textContent=(own()?'Mr Taco':guestName())+' · '+(which==='official'?'Official':'Custom')+' · '+card[0];el('deckHistory').prepend(p);busy=false;updateDeck()};
+el('mode').addEventListener('change',updateDeck);el('name').addEventListener('input',updateDeck);shuffle();which='custom';shuffle();which='official';updateDeck();
+})();
+</script>
+</main><script>
 const $=id=>document.getElementById(id),sy=['🐢','💎','🍒','⭐','🪙','🍀','⚡','🛡️','❤️','💀','7️⃣'];let busy=false;const die=s=>{let a=new Uint32Array(1),limit=Math.floor(4294967296/s)*s;do{crypto.getRandomValues(a)}while(a[0]>=limit);return a[0]%s+1},dice=(n,s)=>Array.from({length:n},()=>die(s)).reduce((a,b)=>a+b,0),random=()=>sy[die(sy.length)-1];const owner=()=>$('mode').value==='owner',key=()=> 'mr-taco:'+new Date().toLocaleDateString()+':'+$('name').value.trim().toLowerCase();let fallback={};function get(){try{return Number(localStorage.getItem(key())??3)}catch{return fallback[key()]??3}}function set(n){try{localStorage.setItem(key(),n)}catch{fallback[key()]=n}}function update(){$('name').hidden=owner();$('charges').textContent=owner()?'∞ Unlimited spins':get()+' / 3 daily spins';$('spin').disabled=busy||(!owner()&&(! $('name').value.trim()||get()===0));$('mode').disabled=$('name').disabled=busy}const reels=Array.from({length:3},()=>{let e=document.createElement('div');e.className='reel';e.innerHTML='<div class="strip"><div>⭐</div><div>🐢</div><div>💎</div></div>';$('reels').append(e);return e.firstChild});function outcome(n,o){if(n===20)return ['JACKPOT','7️⃣','Full healing and two bonus rolls'];if(o){if(n===1)return ['Unlucky Turtle','🍒','No reward or punishment'];if(n<=3)return ['Second Chance','🍀','Free reroll'];if(n<=6)return ['Small Payout','❤️','Heal '+dice(2,8)+' HP (2d8)'];if(n<=9)return ['Magical Shell','🛡️','Gain '+dice(3,10)+' temporary HP (3d10)'];if(n<=12)return ['Speed Demon','⚡','Double flying speed for 1 minute'];if(n<=14)return ['Vanishing Act','💎','Invisible for 1 minute'];if(n<=16)return ['Reinforced Shell','🐢','Resistance to all damage until end of next turn'];if(n<=18)return ['Lucky Turtle','⭐','Haste for 1 minute without concentration'];return ['Grand Prize','🪙','Heal '+dice(4,10)+' HP (4d10)']}if(n===1)return ['Bankruptcy','💀','Lose remaining daily spins'];if(n<=4)return ['Bad Luck','💀','Disadvantage on next attack or save'];if(n<=7)return ['No Payout','🍒','Nothing happens'];if(n<=10)return ['Small Payout','❤️','Heal '+dice(2,8)+' HP (2d8)'];if(n<=13)return ['Speed Demon','⚡','Double flying speed for 1 minute'];if(n<=15)return ['Vanishing Act','💎','Invisible for 1 minute'];if(n<=17)return ['Reinforced Shell','🐢','Resistance to all damage until end of next turn'];return ['Lucky Player','⭐','Haste for 1 minute without concentration']}
 async function animate(n,r){let targets=n===20?['7️⃣','7️⃣','7️⃣']:[random(),r[1],random()];await Promise.all(reels.map(async(s,i)=>{let count=30+i*12,a=Array.from({length:count+3},random);a[count+1]=targets[i];const fill=x=>s.innerHTML=x.map(v=>'<div>'+v+'</div>').join('');fill(a);let anim=s.animate([{transform:'translateY(0)'},{transform:`translateY(-${count*48}px)`}],{duration:1500+i*650,easing:'cubic-bezier(.12,.65,.18,1)',fill:'forwards'});await anim.finished;anim.cancel();fill(a.slice(count,count+3))}))} $('mode').onchange=$('name').oninput=update;$('spin').onclick=async()=>{if(busy)return;busy=true;let o=owner();if(!o)set(get()-1);update();try{let n=die(20),r=outcome(n,o),prefix='';$('result').textContent='Spinning…';await animate(n,r);if(o&&n>=2&&n<=3){prefix=n+' → ';$('result').textContent='Second Chance!';await new Promise(r=>setTimeout(r,700));n=die(20);r=outcome(n,o);await animate(n,r);if(n>=2&&n<=3)r[2]='No further reroll. No punishment.'}if(!o&&n===1)set(0);if(n===20)r[2]='Full healing. Bonus rolls: '+[die(20),die(20)].map(v=>v+': '+(v>=(o?4:8)&&v<=19?outcome(v,o)[2]:'No additional effect')).join(' • ');let msg=prefix+n+'/20 — '+r[0]+': '+r[2];$('result').textContent=msg;let p=document.createElement('p');p.textContent=(o?'Mr Taco':$('name').value)+' — '+msg;$('history').prepend(p)}finally{busy=false;update()}};update();</script></html>
